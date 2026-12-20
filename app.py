@@ -1,7 +1,7 @@
 import os
 import subprocess
 import uuid
-from flask import Flask, render_template, request, send_from_directory, jsonify
+from flask import Flask, render_template, request, send_from_directory, redirect
 import static_ffmpeg
 
 static_ffmpeg.add_paths()
@@ -23,9 +23,8 @@ def edit_video():
     has_photo = 'photo_input' in request.files and request.files['photo_input'].filename != ''
 
     if not has_video and not has_photo:
-        return jsonify({'error': 'कृपया कोई वीडियो या फोटो चुनें!'}), 400
+        return "<h2 style='color:white;background:black;padding:20px;'>❌ कृपया पहले कोई वीडियो या फोटो चुनें! <a href='/' style='color:cyan;'>वापस जाएं</a></h2>", 400
 
-    # सभी 50+ God-Mode सेटिंग्स प्राप्त करें
     export_mode = request.form.get('export_mode', 'video')
     gaming_preset = request.form.get('gaming_preset', 'none')
     cinema_preset = request.form.get('cinema_preset', 'none')
@@ -74,7 +73,6 @@ def edit_video():
         logo_path = os.path.join(UPLOAD_FOLDER, f"logo_{unique_id}.png")
         logo_file.save(logo_path)
 
-    # 📸 यदि यूजर ने Photo-to-Video (फोटो से वीडियो) मोड चुना है
     if has_photo and not has_video:
         photo_file = request.files['photo_input']
         photo_path = os.path.join(UPLOAD_FOLDER, f"pic_{unique_id}.jpg")
@@ -96,11 +94,10 @@ def edit_video():
             subprocess.run(pic_cmd, check=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
             if os.path.exists(photo_path): os.remove(photo_path)
         except Exception:
-            return jsonify({'error': 'फोटो से वीडियो बनाने में समस्या आई।'}), 500
+            return "<h2 style='color:white;background:black;padding:20px;'>❌ फोटो से वीडियो बनाने में समस्या आई। <a href='/' style='color:cyan;'>वापस जाएं</a></h2>", 500
     else:
         request.files['video'].save(input_path)
 
-    # 1. विशेष एक्सपोर्ट मोड: MP3, 4K Photo, GIF
     if export_mode == 'mp3':
         mp3_filename = f"GodMode_Audio_{unique_id}.mp3"
         mp3_path = os.path.join(OUTPUT_FOLDER, mp3_filename)
@@ -108,9 +105,9 @@ def edit_video():
         try:
             subprocess.run(mp3_cmd, check=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
             if os.path.exists(input_path): os.remove(input_path)
-            return jsonify({'status': 'success', 'download_url': f"/download/{mp3_filename}", 'filename': mp3_filename})
+            return redirect(f"/download/{mp3_filename}")
         except Exception:
-            return jsonify({'error': 'इस वीडियो में ऑडियो नहीं मिला।'}), 500
+            return "<h2 style='color:white;background:black;padding:20px;'>❌ इस वीडियो में ऑडियो नहीं मिला। <a href='/' style='color:cyan;'>वापस जाएं</a></h2>", 500
 
     if export_mode == 'photo':
         img_filename = f"GodMode_4K_Frame_{unique_id}.jpg"
@@ -119,9 +116,9 @@ def edit_video():
         try:
             subprocess.run(img_cmd, check=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
             if os.path.exists(input_path): os.remove(input_path)
-            return jsonify({'status': 'success', 'download_url': f"/download/{img_filename}", 'filename': img_filename})
+            return redirect(f"/download/{img_filename}")
         except Exception:
-            return jsonify({'error': 'फोटो निकालने में समस्या आई।'}), 500
+            return "<h2 style='color:white;background:black;padding:20px;'>❌ फोटो निकालने में समस्या आई। <a href='/' style='color:cyan;'>वापस जाएं</a></h2>", 500
 
     if export_mode == 'gif':
         gif_filename = f"GodMode_Sticker_{unique_id}.gif"
@@ -130,9 +127,9 @@ def edit_video():
         try:
             subprocess.run(gif_cmd, check=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
             if os.path.exists(input_path): os.remove(input_path)
-            return jsonify({'status': 'success', 'download_url': f"/download/{gif_filename}", 'filename': gif_filename})
+            return redirect(f"/download/{gif_filename}")
         except Exception:
-            return jsonify({'error': 'GIF बनाने में समस्या आई।'}), 500
+            return "<h2 style='color:white;background:black;padding:20px;'>❌ GIF बनाने में समस्या आई। <a href='/' style='color:cyan;'>वापस जाएं</a></h2>", 500
 
     output_filename = f"GodMode_Ultimate_{unique_id}.mp4"
     output_path = os.path.join(OUTPUT_FOLDER, output_filename)
@@ -142,7 +139,6 @@ def edit_video():
         video2_path = os.path.join(UPLOAD_FOLDER, f"in2_{unique_id}.mp4")
         v2_file.save(video2_path)
 
-    # 🎮 GAMING STUDIO PRESETS
     if gaming_preset == 'headshot_slowmo':
         speed = '0.5'
         filter_type = 'vivid'
@@ -166,7 +162,6 @@ def edit_video():
         filter_type = 'vivid'
         visualizer = 'yes'
 
-    # 🎬 CINEMA & RAMAYANA EPIC PRESETS
     if cinema_preset == 'ramayana_epic':
         frame_style = 'cinema_bars'
         filter_type = 'divine_gold'
@@ -224,7 +219,6 @@ def edit_video():
     elif transform == 'rotate270':
         vf_list.append("transpose=2")
 
-    # 15+ प्रो VFX इफेक्ट्स
     if vfx == 'sun_bloom':
         vf_list.append("split[a][b];[b]gblur=sigma=12,eq=brightness=0.15:saturation=1.4[glow];[a][glow]blend=all_mode=screen:all_opacity=0.45")
     elif vfx == 'vignette':
@@ -252,7 +246,6 @@ def edit_video():
     elif vfx == 'emboss':
         vf_list.append("convolution='0 -1 0 -1 4 -1 0 -1 0:1:1:1:1:128:128:128:0'")
 
-    # दाविंची कलर ग्रेडिंग LUTs
     vf_list.append(f"eq=brightness={brightness}:contrast={contrast}:saturation={saturation}:gamma={gamma_val}")
 
     if filter_type == 'divine_gold':
@@ -272,7 +265,6 @@ def edit_video():
     elif filter_type == 'cyberpunk':
         vf_list.append("colorbalance=rs=0.25:gs=-0.15:bs=0.25,eq=contrast=1.3:saturation=1.4")
 
-    # फ्रेम और बॉर्डर
     if frame_style == 'cinema_bars':
         vf_list.append("drawbox=y=0:color=black:width=iw:height=ih*0.13:t=fill,drawbox=y=ih*0.87:color=black:width=iw:height=ih*0.13:t=fill")
     elif frame_style == 'neon_cyan':
@@ -317,7 +309,6 @@ def edit_video():
 
     vf_string = ",".join(vf_list)
 
-    # दो वीडियो जोड़ने का मोड
     if video2_path:
         merge_cmd = [
             'ffmpeg', '-y', '-ss', str(start_time), '-t', str(duration), '-i', input_path, '-i', video2_path,
@@ -328,9 +319,9 @@ def edit_video():
             subprocess.run(merge_cmd, check=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
             if os.path.exists(input_path): os.remove(input_path)
             if os.path.exists(video2_path): os.remove(video2_path)
-            return jsonify({'status': 'success', 'download_url': f"/download/{output_filename}", 'filename': output_filename})
+            return redirect(f"/download/{output_filename}")
         except Exception:
-            return jsonify({'error': 'दोनों वीडियो जोड़ने में समस्या आई (छोटे क्लिप चुनें)।'}), 500
+            return "<h2 style='color:white;background:black;padding:20px;'>❌ दोनों वीडियो जोड़ने में समस्या आई। <a href='/' style='color:cyan;'>वापस जाएं</a></h2>", 500
 
     command = ['ffmpeg', '-y', '-ss', str(start_time), '-t', str(duration), '-i', input_path]
 
@@ -387,13 +378,9 @@ def edit_video():
         if os.path.exists(input_path): os.remove(input_path)
         if audio_path and os.path.exists(audio_path): os.remove(audio_path)
         if logo_path and os.path.exists(logo_path): os.remove(logo_path)
-        return jsonify({
-            'status': 'success',
-            'download_url': f"/download/{output_filename}",
-            'filename': output_filename
-        })
+        return redirect(f"/download/{output_filename}")
     except Exception:
-        return jsonify({'error': 'वीडियो एडिट करने में समस्या आई। कृपया छोटा सीन (15MB तक) आज़माएं।'}), 500
+        return "<h2 style='color:white;background:black;padding:20px;'>❌ वीडियो एडिट करने में समस्या आई (15MB से छोटा वीडियो आज़माएं)। <a href='/' style='color:cyan;'>वापस जाएं</a></h2>", 500
 
 @app.route('/download/<filename>')
 def download_file(filename):
