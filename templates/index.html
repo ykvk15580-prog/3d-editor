@@ -3,102 +3,140 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>CapCut Web Studio</title>
+    <title>AetherStudio X — Quantum 3D Editor</title>
     <style>
         * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; margin: 0; padding: 0; }
         body {
-            background-color: #000000;
+            background: radial-gradient(circle at 50% 0%, #16182c, #040407 75%);
             color: #ffffff;
             display: flex;
             justify-content: center;
             min-height: 100vh;
         }
-        .capcut-app {
+        .studio-app {
             width: 100%;
             max-width: 480px;
-            background: #0b0b0d;
+            background: rgba(10, 11, 18, 0.92);
+            backdrop-filter: blur(20px);
             display: flex;
             flex-direction: column;
-            border-left: 1px solid #1e1e24;
-            border-right: 1px solid #1e1e24;
+            border-left: 1px solid rgba(0, 240, 255, 0.18);
+            border-right: 1px solid rgba(255, 0, 127, 0.18);
+            box-shadow: 0 0 60px rgba(0, 240, 255, 0.08);
         }
-        /* टॉप बार - असली CapCut जैसा */
+        /* लग्ज़री टॉप ग्लास बार */
         .top-bar {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            padding: 12px 15px;
-            background: #121216;
-            border-bottom: 1px solid #1f1f26;
+            padding: 10px 12px;
+            background: linear-gradient(90deg, rgba(18, 20, 34, 0.95), rgba(26, 18, 36, 0.95));
+            border-bottom: 1px solid rgba(0, 240, 255, 0.2);
         }
-        .brand { font-weight: 800; font-size: 17px; letter-spacing: 0.5px; display: flex; align-items: center; gap: 6px; }
-        .brand span { background: #fff; color: #000; padding: 2px 6px; border-radius: 5px; font-size: 13px; }
-        .top-controls { display: flex; gap: 8px; align-items: center; }
-        .res-select {
-            background: #1e1e26;
+        .brand {
+            font-weight: 900;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            background: linear-gradient(90deg, #ffffff, #00f0ff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .brand span {
+            background: linear-gradient(135deg, #00f0ff, #ff007f);
+            -webkit-text-fill-color: #fff;
             color: #fff;
-            border: 1px solid #32323e;
-            padding: 5px 8px;
+            padding: 2px 7px;
             border-radius: 6px;
-            font-size: 12px;
+            font-size: 10px;
+            box-shadow: 0 0 10px rgba(255, 0, 127, 0.6);
+        }
+        .top-controls { display: flex; gap: 4px; align-items: center; }
+        .res-select {
+            background: rgba(25, 28, 44, 0.9);
+            color: #e0f7fa;
+            border: 1px solid rgba(0, 240, 255, 0.25);
+            padding: 5px 6px;
+            border-radius: 7px;
+            font-size: 10px;
+            outline: none;
         }
         .export-top-btn {
-            background: #00e5ff;
-            color: #000;
-            font-weight: 700;
+            background: linear-gradient(135deg, #00f0ff, #ff007f);
+            color: #fff;
+            font-weight: 800;
             border: none;
-            padding: 7px 14px;
+            padding: 7px 12px;
             border-radius: 8px;
-            font-size: 13px;
+            font-size: 11px;
             cursor: pointer;
-            box-shadow: 0 0 12px rgba(0, 229, 255, 0.5);
+            box-shadow: 0 4px 15px rgba(0, 240, 255, 0.45);
+            transition: transform 0.15s;
         }
-        /* वीडियो कैनवास एरिया */
+        .export-top-btn:active { transform: scale(0.95); }
+
+        /* 3D होलोग्राफिक प्रीव्यू कैनवास */
         .canvas-area {
             width: 100%;
-            height: 240px;
-            background: #000000;
+            height: 210px;
+            background: radial-gradient(circle, #0d0f1a, #020204);
             display: flex;
             align-items: center;
             justify-content: center;
             position: relative;
+            overflow: hidden;
         }
-        video { width: 100%; height: 100%; object-fit: contain; display: none; }
+        video { width: 100%; height: 100%; object-fit: contain; display: none; transition: filter 0.2s ease; }
         .upload-trigger {
-            background: #18181f;
-            border: 1px dashed #00e5ff;
-            padding: 18px 25px;
-            border-radius: 14px;
+            background: linear-gradient(145deg, rgba(24, 28, 48, 0.9), rgba(14, 16, 28, 0.95));
+            border: 1.5px solid rgba(0, 240, 255, 0.5);
+            padding: 20px 28px;
+            border-radius: 18px;
             text-align: center;
             cursor: pointer;
+            box-shadow: 0 10px 30px rgba(0, 240, 255, 0.18), inset 0 0 15px rgba(255, 0, 127, 0.12);
         }
-        .upload-trigger p { color: #00e5ff; font-weight: bold; font-size: 15px; margin-bottom: 4px; }
-        .upload-trigger small { color: #888; font-size: 11px; }
+        .upload-trigger p {
+            font-weight: 900;
+            font-size: 16px;
+            background: linear-gradient(90deg, #00f0ff, #ff4081);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 4px;
+        }
+        .upload-trigger small { color: #a0a8c8; font-size: 11px; }
 
-        /* प्लेबैक कंट्रोल बार */
+        /* प्लेबैक कंट्रोल */
         .player-bar {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            padding: 8px 15px;
-            background: #121216;
-            font-size: 12px;
-            color: #aaa;
+            padding: 6px 14px;
+            background: #0d0e17;
+            font-size: 11px;
+            color: #9aa4c4;
+            border-top: 1px solid rgba(255,255,255,0.05);
         }
         .play-btn {
-            background: none;
+            background: linear-gradient(135deg, #00f0ff, #0091ea);
             border: none;
-            color: #fff;
-            font-size: 18px;
+            color: #000;
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            font-size: 13px;
+            font-weight: bold;
             cursor: pointer;
+            box-shadow: 0 0 12px rgba(0, 240, 255, 0.5);
         }
 
-        /* मल्टी-ट्रैक टाइमलाइन (CapCut की पहचान) */
+        /* मल्टी-लेयर 3D टाइमलाइन */
         .timeline-container {
-            background: #0e0e12;
-            padding: 10px 12px;
-            border-top: 1px solid #1f1f26;
-            border-bottom: 1px solid #1f1f26;
+            background: #08090f;
+            padding: 8px 10px;
+            border-top: 1px solid rgba(0, 240, 255, 0.15);
+            border-bottom: 1px solid rgba(0, 240, 255, 0.15);
             position: relative;
         }
         .playhead {
@@ -107,141 +145,172 @@
             top: 0;
             bottom: 0;
             width: 2px;
-            background: #ffffff;
+            background: linear-gradient(180deg, #00f0ff, #ff007f);
             z-index: 10;
-            box-shadow: 0 0 6px #fff;
+            box-shadow: 0 0 10px #00f0ff;
         }
         .track {
-            height: 34px;
+            height: 25px;
             border-radius: 6px;
-            margin-bottom: 6px;
+            margin-bottom: 4px;
             display: flex;
             align-items: center;
             padding: 0 10px;
-            font-size: 11px;
+            font-size: 10px;
             font-weight: 600;
             overflow: hidden;
             white-space: nowrap;
         }
-        .video-track { background: linear-gradient(90deg, #1b3b48, #24586e); border: 1px solid #00e5ff; color: #e0f7fa; }
-        .audio-track { background: #16302b; border: 1px solid #00bfa5; color: #a7ffeb; }
-        .text-track { background: #331d2c; border: 1px solid #ff4081; color: #ff80ab; margin-bottom: 0; }
+        .video-track { background: linear-gradient(90deg, rgba(0, 240, 255, 0.18), rgba(0, 145, 234, 0.25)); border: 1px solid rgba(0, 240, 255, 0.6); color: #e0f7fa; }
+        .audio-track { background: rgba(0, 230, 118, 0.14); border: 1px solid rgba(0, 230, 118, 0.5); color: #b9f6ca; }
+        .text-track { background: rgba(255, 0, 127, 0.16); border: 1px solid rgba(255, 0, 127, 0.55); color: #ff80ab; margin-bottom: 0; }
 
-        /* एडिटिंग पैनल */
+        /* ग्लासमोर्फिक पैनल */
         .panel-area {
             flex: 1;
-            padding: 12px;
-            background: #121216;
+            padding: 10px;
+            background: #0c0d16;
             overflow-y: auto;
         }
         .tool-panel { display: none; }
-        .tool-panel.active { display: block; }
+        .tool-panel.active { display: block; animation: fadeIn 0.2s ease; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
         .card {
-            background: #191921;
-            padding: 11px;
-            border-radius: 10px;
-            margin-bottom: 10px;
-            border: 1px solid #262632;
+            background: linear-gradient(145deg, rgba(24, 27, 42, 0.9), rgba(16, 18, 30, 0.95));
+            padding: 10px;
+            border-radius: 12px;
+            margin-bottom: 8px;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.4);
         }
-        label { font-size: 12px; color: #b0b0c0; display: block; margin-bottom: 5px; }
+        label { font-size: 11px; color: #b8c2e0; display: block; margin-bottom: 4px; font-weight: 500; }
         input[type="number"], input[type="text"], select, input[type="file"] {
             width: 100%;
-            padding: 9px;
-            background: #0d0d12;
-            border: 1px solid #2e2e3d;
+            padding: 8px;
+            background: #080910;
+            border: 1px solid rgba(0, 240, 255, 0.22);
             color: #fff;
             border-radius: 8px;
-            font-size: 13px;
+            font-size: 12px;
+            outline: none;
         }
-        input[type="range"] { width: 100%; accent-color: #00e5ff; }
-        .row { display: flex; gap: 10px; }
+        input[type="range"] { width: 100%; accent-color: #00f0ff; }
+        .row { display: flex; gap: 8px; }
         .row > div { flex: 1; }
 
-        /* बॉटम टूलबार (CapCut आइकन बार) */
+        .tpl-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
+        .tpl-card {
+            background: linear-gradient(145deg, #1b1e30, #121422);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 10px;
+            border-radius: 10px;
+            text-align: center;
+            cursor: pointer;
+            font-size: 11px;
+            font-weight: bold;
+            transition: all 0.15s;
+        }
+        .tpl-card.selected {
+            border-color: #00f0ff;
+            background: linear-gradient(145deg, rgba(0, 240, 255, 0.2), rgba(255, 0, 127, 0.15));
+            color: #00f0ff;
+            box-shadow: 0 0 15px rgba(0, 240, 255, 0.25);
+        }
+
+        /* 3D फ्लोटिंग बॉटम टूलबार */
         .bottom-toolbar {
             display: flex;
-            background: #09090b;
-            border-top: 1px solid #22222b;
-            padding: 8px 4px;
+            background: #07080e;
+            border-top: 1px solid rgba(0, 240, 255, 0.2);
+            padding: 7px 3px;
             overflow-x: auto;
         }
         .tool-item {
             flex: 1;
-            min-width: 62px;
+            min-width: 48px;
             text-align: center;
-            color: #9e9eb0;
-            font-size: 11px;
+            color: #8c96b8;
+            font-size: 9.5px;
             cursor: pointer;
             padding: 4px 2px;
+            border-radius: 8px;
+            transition: all 0.15s;
         }
-        .tool-item.active { color: #00e5ff; font-weight: bold; }
-        .tool-icon { font-size: 18px; display: block; margin-bottom: 3px; }
+        .tool-item.active {
+            color: #00f0ff;
+            font-weight: bold;
+            background: rgba(0, 240, 255, 0.1);
+        }
+        .tool-icon { font-size: 16px; display: block; margin-bottom: 2px; }
 
-        .status-box { text-align: center; font-size: 13px; color: #00e5ff; margin: 8px 0; }
+        .status-box { text-align: center; font-size: 12px; color: #00f0ff; margin: 5px 0; font-weight: 600; }
         .download-btn {
             display: none;
             width: 100%;
-            padding: 12px;
-            background: #00e676;
+            padding: 11px;
+            background: linear-gradient(90deg, #00e676, #00b0ff);
             color: #000;
-            font-weight: bold;
+            font-weight: 900;
             text-align: center;
             border-radius: 10px;
             text-decoration: none;
-            margin-top: 6px;
+            margin-bottom: 6px;
+            font-size: 13px;
+            box-shadow: 0 5px 20px rgba(0, 230, 118, 0.4);
         }
     </style>
 </head>
 <body>
 
-<div class="capcut-app">
-    <!-- टॉप हेडर -->
+<div class="studio-app">
     <div class="top-bar">
-        <div class="brand"><span>CC</span> CapCut Studio</div>
+        <div class="brand"><span>X</span> AetherStudio 3D</div>
         <div class="top-controls">
+            <select id="exportMode" class="res-select">
+                <option value="video">MP4 Video</option>
+                <option value="mp3">MP3 Audio</option>
+                <option value="photo">4K Photo</option>
+                <option value="gif">GIF Sticker</option>
+            </select>
             <select id="quality" class="res-select">
                 <option value="720">720p HD</option>
-                <option value="1080">1080p Full HD</option>
-                <option value="480">480p Fast</option>
+                <option value="1080">1080p FHD</option>
+                <option value="480">480p Lite</option>
             </select>
             <button class="export-top-btn" onclick="processVideo()">Export ↑</button>
         </div>
     </div>
 
-    <!-- वीडियो प्रीव्यू स्क्रीन -->
     <div class="canvas-area">
         <div class="upload-trigger" id="uploadBox" onclick="document.getElementById('videoInput').click()">
-            <p>+ New Project</p>
+            <p>+ Create New Project</p>
             <small>गैलरी से वीडियो चुनें (अधिकतम 20MB)</small>
         </div>
         <video id="videoPreview"></video>
         <input type="file" id="videoInput" accept="video/mp4,video/*" style="display:none;">
     </div>
 
-    <!-- प्ले/पॉज बार -->
     <div class="player-bar">
         <span id="timeDisplay">00:00 / 00:00</span>
         <button class="play-btn" id="playPauseBtn" onclick="togglePlay()">▶</button>
         <button class="res-select" onclick="document.getElementById('videoInput').click()">वीडियो बदलें</button>
     </div>
 
-    <!-- CapCut मल्टी-लेयर टाइमलाइन -->
     <div class="timeline-container">
         <div class="playhead"></div>
         <div class="track video-track" id="vidTrackLabel">🎬 Video Layer: कोई वीडियो नहीं चुना गया</div>
         <div class="track audio-track" id="audTrackLabel">🎵 Audio Layer: ओरिजिनल साउंड</div>
-        <div class="track text-track" id="txtTrackLabel">🔤 Text Layer: कोई टेक्स्ट नहीं</div>
+        <div class="track text-track" id="txtTrackLabel">🔤 Overlay Layer: कोई टेक्स्ट/लोगो नहीं</div>
     </div>
 
-    <!-- स्टेटस और डाउनलोड लिंक -->
-    <div style="padding: 0 12px; background: #121216;">
+    <div style="padding: 0 12px; background: #0c0d16;">
         <div class="status-box" id="statusText"></div>
-        <a id="downloadLink" class="download-btn" href="#">⬇ गैलरी में वीडियो सेव करें (Download)</a>
+        <a id="downloadLink" class="download-btn" href="#">⬇ गैलरी में फाइल सेव करें (Download)</a>
     </div>
 
-    <!-- एडिटिंग टूल्स पैनल -->
     <div class="panel-area">
-        <!-- 1. Edit पैनल -->
+        <!-- 1. Edit, Merge & Motion -->
         <div id="panelEdit" class="tool-panel active">
             <div class="card row">
                 <div>
@@ -259,219 +328,160 @@
                     <select id="speed">
                         <option value="1.0">1.0x (Normal)</option>
                         <option value="0.5">0.5x (Slow-Mo)</option>
-                        <option value="0.75">0.75x (Smooth Slow)</option>
+                        <option value="0.75">0.75x (Smooth)</option>
                         <option value="1.5">1.5x (Fast)</option>
                         <option value="2.0">2.0x (Super Fast)</option>
                     </select>
                 </div>
                 <div>
-                    <label>🔄 रोटेट / मिरर / ज़ूम</label>
-                    <select id="transform">
-                        <option value="none">सामान्य</option>
-                        <option value="hflip">Mirror (उल्टा)</option>
-                        <option value="rotate90">Rotate 90°</option>
-                        <option value="zoom">Zoom In (1.2x)</option>
+                    <label>🎥 कैमरा मोशन (Motion)</label>
+                    <select id="motionFx">
+                        <option value="none">Static (सामान्य)</option>
+                        <option value="smooth_zoom">Cinematic Slow Zoom 🔍</option>
+                        <option value="camera_shake">Action Camera Shake 📳</option>
                     </select>
                 </div>
-            </div>
-            <div class="card">
-                <label>⏪ रिवर्स वीडियो (Reverse Magic)</label>
-                <select id="reverseVid">
-                    <option value="no">Off (सामान्य चलेगा)</option>
-                    <option value="yes">On (वीडियो उल्टा चलेगा)</option>
-                </select>
-            </div>
-        </div>
-
-        <!-- 2. Audio पैनल -->
-        <div id="panelAudio" class="tool-panel">
-            <div class="card">
-                <label>🎵 बैकग्राउंड म्यूजिक जोड़ें (MP3)</label>
-                <input type="file" id="bgMusicInput" accept="audio/mp3,audio/*" onchange="updateAudioTrack()">
-            </div>
-            <div class="card">
-                <label>🔇 वीडियो की ओरिजिनल आवाज़</label>
-                <select id="muteVideo">
-                    <option value="no">आवाज़ चालू रखें</option>
-                    <option value="yes">Mute (आवाज़ बंद करें)</option>
-                </select>
-            </div>
-        </div>
-
-        <!-- 3. Text पैनल -->
-        <div id="panelText" class="tool-panel">
-            <div class="card">
-                <label>🔤 वीडियो पर टेक्स्ट लिखें (English)</label>
-                <input type="text" id="overlayText" placeholder="उदाहरण: Mohan Studio" oninput="updateTextTrack()">
             </div>
             <div class="card row">
                 <div>
-                    <label>🎨 टेक्स्ट का रंग</label>
-                    <select id="textColor">
-                        <option value="white">White (सफेद)</option>
-                        <option value="yellow">Yellow (पीला)</option>
-                        <option value="cyan">Cyan (नीला)</option>
-                        <option value="red">Red (लाल)</option>
+                    <label>🔄 रोटेट / मिरर</label>
+                    <select id="transform">
+                        <option value="none">सामान्य</option>
+                        <option value="hflip">Mirror (बाएं-दाएं)</option>
+                        <option value="vflip">Flip (ऊपर-नीचे)</option>
+                        <option value="rotate90">Rotate 90°</option>
+                        <option value="rotate270">Rotate 270°</option>
                     </select>
                 </div>
                 <div>
-                    <label>📍 टेक्स्ट की जगह</label>
-                    <select id="textPos">
-                        <option value="bottom">नीचे (Bottom)</option>
-                        <option value="center">बीच में (Center)</option>
-                        <option value="top">ऊपर (Top)</option>
+                    <label>⏪ रिवर्स मैजिक</label>
+                    <select id="reverseVid">
+                        <option value="no">Off</option>
+                        <option value="yes">On (उल्टा चलेगा)</option>
                     </select>
                 </div>
             </div>
+            <div class="card">
+                <label>➕ दूसरा वीडियो जोड़ें (Video Merger — वैकल्पिक)</label>
+                <input type="file" id="video2Input" accept="video/mp4,video/*">
+            </div>
         </div>
 
-        <!-- 4. Filters & Adjust पैनल -->
-        <div id="panelFilter" class="tool-panel">
+        <!-- 2. VFX, Frames & Chroma Key -->
+        <div id="panelVfx" class="tool-panel">
             <div class="card">
-                <label>🎨 CapCut प्रो फिल्टर्स</label>
-                <select id="filter">
-                    <option value="none">Original (कोई नहीं)</option>
-                    <option value="vivid">Vivid HD (चमकदार)</option>
-                    <option value="cinema">Cinema Vintage</option>
-                    <option value="sharpen">Ultra Sharpen (क्लियर)</option>
-                    <option value="bw">B&W (ब्लैक & व्हाइट)</option>
+                <label>✨ 12+ प्रो विजुअल इफेक्ट्स (After Effects स्टाइल)</label>
+                <select id="vfx">
+                    <option value="none">कोई इफेक्ट नहीं</option>
+                    <option value="kaleidoscope">4x Kaleidoscope Mirror (मिरर वर्ल्ड)</option>
+                    <option value="rgb_shift">3D RGB Glitch Shift (ग्लिच)</option>
+                    <option value="cartoon">AI Cartoon / Anime Look (कार्टून)</option>
+                    <option value="edge_glow">3D Neon Edge Glow (निऑन लेजर)</option>
+                    <option value="mirror_split">Twin Clone Split (डबल मिरर)</option>
+                    <option value="sketch">Pencil Sketch Art (पेंसिल स्केच)</option>
+                    <option value="vignette">Cinema Vignette (मूवी शैडो)</option>
+                    <option value="negative">X-Ray Negative (निगेटिव)</option>
+                    <option value="pixelate">8-Bit Retro Pixelate</option>
+                    <option value="soft_blur">Dreamy Soft Blur</option>
+                    <option value="noise">Retro VHS Grain</option>
                 </select>
             </div>
-            <div class="card">
-                <label>☀️ Brightness (चमक): <span id="bVal">0</span></label>
-                <input type="range" id="brightness" min="-0.3" max="0.3" step="0.05" value="0" oninput="document.getElementById('bVal').innerText=this.value">
-                <label style="margin-top:8px;">🌗 Contrast: <span id="cVal">1.0</span></label>
-                <input type="range" id="contrast" min="0.5" max="1.8" step="0.1" value="1.0" oninput="document.getElementById('cVal').innerText=this.value">
-                <label style="margin-top:8px;">🌈 Saturation (रंग): <span id="sVal">1.0</span></label>
-                <input type="range" id="saturation" min="0" max="2.0" step="0.1" value="1.0" oninput="document.getElementById('sVal').innerText=this.value">
+            <div class="card row">
+                <div>
+                    <label>🖼️ 3D बॉर्डर और फ्रेम</label>
+                    <select id="frameStyle">
+                        <option value="none">No Frame</option>
+                        <option value="cinema_bars">Hollywood Cinema Bars</option>
+                        <option value="neon_cyan">3D Neon Cyan Frame</option>
+                        <option value="gold_border">Royal Gold Frame</option>
+                    </select>
+                </div>
+                <div>
+                    <label>🟩 Green Screen रिमूव</label>
+                    <select id="chromaKey">
+                        <option value="no">Off</option>
+                        <option value="yes">On (Chroma Key)</option>
+                    </select>
+                </div>
             </div>
-        </div>
-
-        <!-- 5. Ratio पैनल -->
-        <div id="panelRatio" class="tool-panel">
             <div class="card">
-                <label>📐 कैनवास रेशियो (Reels / YouTube)</label>
-                <select id="ratio">
-                    <option value="original">Original (जैसा है वैसा)</option>
-                    <option value="9:16">9:16 (Instagram Reels / Shorts)</option>
-                    <option value="16:9">16:9 (YouTube वीडियो)</option>
-                    <option value="1:1">1:1 (Instagram Post)</option>
+                <label>🎞️ स्मूथ ट्रांजिशन</label>
+                <select id="transition">
+                    <option value="none">कोई नहीं</option>
+                    <option value="fade_in">Smooth Fade In</option>
+                    <option value="fade_both">Fade In & Fade Out</option>
                 </select>
             </div>
         </div>
-    </div>
 
-    <!-- नीचे का असली CapCut टूलबार -->
-    <div class="bottom-toolbar">
-        <div class="tool-item active" onclick="switchPanel('panelEdit', this)"><span class="tool-icon">✂️</span>Edit</div>
-        <div class="tool-item" onclick="switchPanel('panelAudio', this)"><span class="tool-icon">🎵</span>Audio</div>
-        <div class="tool-item" onclick="switchPanel('panelText', this)"><span class="tool-icon">🔤</span>Text</div>
-        <div class="tool-item" onclick="switchPanel('panelFilter', this)"><span class="tool-icon">🎨</span>Filters</div>
-        <div class="tool-item" onclick="switchPanel('panelRatio', this)"><span class="tool-icon">📐</span>Ratio</div>
-    </div>
-</div>
+        <!-- 3. Audio, Voice Changer & 8D -->
+        <div id="panelAudio" class="tool-panel">
+            <div class="card">
+                <label>🎵 नया बैकग्राउंड म्यूजिक लगाएं (MP3)</label>
+                <input type="file" id="bgMusicInput" accept="audio/mp3,audio/*" onchange="updateAudioTrack()">
+            </div>
+            <div class="card row">
+                <div>
+                    <label>🎙️ वॉइस चेंजर</label>
+                    <select id="voiceFx">
+                        <option value="normal">Normal Voice</option>
+                        <option value="chipmunk">Chipmunk (कार्टून)</option>
+                        <option value="deep">Deep Monster (भारी)</option>
+                        <option value="robot">Cyber Robot (रोबोट)</option>
+                        <option value="echo">Studio Echo (गूंज)</option>
+                    </select>
+                </div>
+                <div>
+                    <label>🎧 साउंड EQ / 8D</label>
+                    <select id="audioEq">
+                        <option value="none">Standard</option>
+                        <option value="bass">Extra Bass Boost 🔊</option>
+                        <option value="8d">8D Surround Audio 🎧</option>
+                        <option value="loud">200% Volume Boost</option>
+                    </select>
+                </div>
+            </div>
+            <div class="card">
+                <label>🔇 ओरिजिनल साउंड</label>
+                <select id="muteVideo">
+                    <option value="no">चालू रखें</option>
+                    <option value="yes">Mute (बंद करें)</option>
+                </select>
+            </div>
+        </div>
 
-<script>
-    const videoInput = document.getElementById('videoInput');
-    const videoPreview = document.getElementById('videoPreview');
-    const uploadBox = document.getElementById('uploadBox');
-
-    videoInput.addEventListener('change', function() {
-        const file = this.files[0];
-        if (file) {
-            videoPreview.src = URL.createObjectURL(file);
-            videoPreview.style.display = 'block';
-            uploadBox.style.display = 'none';
-            document.getElementById('vidTrackLabel').innerText = "🎬 Video: " + file.name;
-        }
-    });
-
-    function togglePlay() {
-        if (!videoPreview.src) return;
-        const btn = document.getElementById('playPauseBtn');
-        if (videoPreview.paused) {
-            videoPreview.play();
-            btn.innerText = "⏸";
-        } else {
-            videoPreview.pause();
-            btn.innerText = "▶";
-        }
-    }
-
-    videoPreview.addEventListener('timeupdate', () => {
-        const cur = Math.floor(videoPreview.currentTime);
-        const dur = Math.floor(videoPreview.duration || 0);
-        document.getElementById('timeDisplay').innerText = `00:${cur < 10 ? '0'+cur : cur} / 00:${dur < 10 ? '0'+dur : dur}`;
-    });
-
-    function switchPanel(panelId, el) {
-        document.querySelectorAll('.tool-panel').forEach(p => p.classList.remove('active'));
-        document.querySelectorAll('.tool-item').forEach(t => t.classList.remove('active'));
-        document.getElementById(panelId).classList.add('active');
-        el.classList.add('active');
-    }
-
-    function updateAudioTrack() {
-        const f = document.getElementById('bgMusicInput').files[0];
-        if (f) document.getElementById('audTrackLabel').innerText = "🎵 Music: " + f.name;
-    }
-
-    function updateTextTrack() {
-        const t = document.getElementById('overlayText').value;
-        document.getElementById('txtTrackLabel').innerText = t ? "🔤 Text: " + t : "🔤 Text Layer: कोई टेक्स्ट नहीं";
-    }
-
-    async function processVideo() {
-        const file = videoInput.files[0];
-        if (!file) {
-            alert("कृपया पहले '+ New Project' पर क्लिक करके वीडियो चुनें!");
-            return;
-        }
-
-        const statusText = document.getElementById('statusText');
-        const downloadLink = document.getElementById('downloadLink');
-        statusText.innerText = "⏳ CapCut Studio वीडियो रेंडर कर रहा है... कृपया प्रतीक्षा करें";
-        downloadLink.style.display = "none";
-
-        const formData = new FormData();
-        formData.append('video', file);
-        formData.append('start_time', document.getElementById('startTime').value);
-        formData.append('duration', document.getElementById('duration').value);
-        formData.append('speed', document.getElementById('speed').value);
-        formData.append('transform', document.getElementById('transform').value);
-        formData.append('reverse_vid', document.getElementById('reverseVid').value);
-        formData.append('ratio', document.getElementById('ratio').value);
-        formData.append('filter', document.getElementById('filter').value);
-        formData.append('brightness', document.getElementById('brightness').value);
-        formData.append('contrast', document.getElementById('contrast').value);
-        formData.append('saturation', document.getElementById('saturation').value);
-        formData.append('overlay_text', document.getElementById('overlayText').value);
-        formData.append('text_color', document.getElementById('textColor').value);
-        formData.append('text_pos', document.getElementById('textPos').value);
-        formData.append('mute_video', document.getElementById('muteVideo').value);
-        formData.append('quality', document.getElementById('quality').value);
-
-        const bgMusic = document.getElementById('bgMusicInput').files[0];
-        if (bgMusic) {
-            formData.append('bg_music', bgMusic);
-        }
-
-        try {
-            const response = await fetch('/edit', { method: 'POST', body: formData });
-            const result = await response.json();
-
-            if (result.status === 'success') {
-                statusText.innerText = "✅ वीडियो एक्सपोर्ट हो गया है!";
-                downloadLink.href = result.download_url;
-                downloadLink.style.display = "block";
-            } else {
-                statusText.innerText = "❌ एरर: " + result.error;
-            }
-        } catch (error) {
-            statusText.innerText = "❌ सर्वर से कनेक्ट नहीं हो सका।";
-        }
-    }
-</script>
-
-</body>
-</html>
+        <!-- 4. Text & Logo Overlay -->
+        <div id="panelText" class="tool-panel">
+            <div class="card">
+                <label>🔤 वीडियो पर टेक्स्ट लिखें (English)</label>
+                <input type="text" id="overlayText" placeholder="उदाहरण: AetherStudio 3D" oninput="updateTextTrack()">
+            </div>
+            <div class="card row">
+                <div>
+                    <label>🎞️ टेक्स्ट स्टाइल</label>
+                    <select id="textStyle">
+                        <option value="static">Fixed (एक जगह)</option>
+                        <option value="scroll">News Ticker (चलता हुआ)</option>
+                    </select>
+                </div>
+                <div>
+                    <label>🎨 रंग</label>
+                    <select id="textColor">
+                        <option value="white">White</option>
+                        <option value="yellow">Yellow</option>
+                        <option value="cyan">Cyan</option>
+                        <option value="red">Red</option>
+                    </select>
+                </div>
+                <div>
+                    <label>📍 जगह</label>
+                    <select id="textPos">
+                        <option value="bottom">नीचे</option>
+                        <option value="center">बीच में</option>
+                        <option value="top">ऊपर</option>
+                    </select>
+                </div>
+            </div>
+            <div class="card">
+                <label>🖼️ चैनल लोगो / फोटो वॉटरमार्क लगाएं</label>
+                <input type="file" id="logoInput" accept="ima
