@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CapCut Pro Web Studio 3D</title>
+    <style>
+        * { box-sizing: border-box; font-family: 'Segoe UI', sans-serif; }
+        body {
+            background: radial-gradient(circle at top, #1b1e2b, #0b0c10);
+            color: #ffffff;
+            margin: 0;
+            padding: 15px;
+            display: flex;
+            justify-content: center;
+        }
+        .studio-container {
+            width: 100%;
+            max-width: 480px;
+            background: rgba(25, 28, 41, 0.85);
+            border: 1px solid rgba(0, 240, 255, 0.25);
+            border-radius: 20px;
+            padding: 20px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.8), 0 0 18px rgba(0, 240, 255, 0.15);
+        }
+        .header {
+            text-align: center;
+            font-size: 22px;
+            font-weight: bold;
+            background: linear-gradient(90deg, #00f0ff, #ff007f);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 15px;
+        }
+        .preview-box {
+            width: 100%;
+            height: 220px;
+            background: #050508;
+            border-radius: 14px;
+            border: 2px dashed #2e344e;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            margin-bottom: 15px;
+            box-shadow: inset 0 0 20px rgba(0,0,0,0.9);
+        }
+        video { width: 100%; height: 100%; object-fit: contain; display: none; }
+        .control-group {
+            background: #131622;
+            padding: 12px;
+            border-radius: 12px;
+            margin-bottom: 12px;
+            border: 1px solid #23283d;
+        }
+        label { font-size: 13px; color: #a0a8c0; display: block; margin-bottom: 5px; }
+        input, select {
+            width: 100%;
+            padding: 10px;
+            background: #0b0d14;
+            border: 1px solid #2e344e;
+            color: #fff;
+            border-radius: 8px;
+            font-size: 14px;
+        }
+        .row { display: flex; gap: 10px; }
+        .row > div { flex: 1; }
+        .btn-3d {
+            width: 100%;
+            padding: 14px;
+            font-size: 16px;
+            font-weight: bold;
+            color: #fff;
+            background: linear-gradient(145deg, #00d2ff, #3a7bd5);
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            box-shadow: 0 6px 0 #1e4b8f, 0 12px 20px rgba(0, 210, 255, 0.4);
+            transition: all 0.15s ease;
+            margin-top: 10px;
+        }
+        .btn-3d:active {
+            transform: translateY(4px);
+            box-shadow: 0 2px 0 #1e4b8f, 0 5px 10px rgba(0, 210, 255, 0.4);
+        }
+        .download-btn {
+            display: none;
+            background: linear-gradient(145deg, #00e676, #00a152);
+            box-shadow: 0 6px 0 #006935, 0 12px 20px rgba(0, 230, 118, 0.4);
+            text-align: center;
+            text-decoration: none;
+            margin-top: 15px;
+        }
+        .status { text-align: center; margin-top: 12px; font-size: 14px; color: #00f0ff; }
+    </style>
+</head>
+<body>
+
+<div class="studio-container">
+    <div class="header">✦ CapCut 3D Web Studio ✦</div>
+
+    <div class="preview-box" id="previewBox">
+        <span id="placeholderText" style="color: #6c7596;">नीचे से वीडियो चुनें</span>
+        <video id="videoPreview" controls></video>
+    </div>
+
+    <div class="control-group">
+        <label>1. वीडियो अपलोड करें (अधिकतम 20MB)</label>
+        <input type="file" id="videoInput" accept="video/mp4,video/*">
+    </div>
+
+    <div class="control-group row">
+        <div>
+            <label>2. शुरू समय (सेकंड)</label>
+            <input type="number" id="startTime" value="0" min="0">
+        </div>
+        <div>
+            <label>3. लंबाई (Duration सेकंड)</label>
+            <input type="number" id="duration" value="10" min="1" max="60">
+        </div>
+    </div>
+
+    <div class="control-group row">
+        <div>
+            <label>4. वीडियो स्पीड</label>
+            <select id="speed">
+                <option value="1.0">सामान्य (1x)</option>
+                <option value="0.5">स्लो मोशन (0.5x)</option>
+                <option value="2.0">फास्ट मोशन (2x)</option>
+            </select>
+        </div>
+        <div>
+            <label>5. कलर फिल्टर</label>
+            <select id="filter">
+                <option value="none">ओरिजिनल</option>
+                <option value="cinema">सिनेमा 3D ग्लो</option>
+                <option value="bw">ब्लैक एंड व्हाइट</option>
+            </select>
+        </div>
+    </div>
+
+    <button class="btn-3d" onclick="processVideo()">⚡ वीडियो रेंडर करें</button>
+    <div class="status" id="statusText"></div>
+    <a id="downloadLink" class="btn-3d download-btn" href="#">⬇ एडिट किया वीडियो डाउनलोड करें</a>
+</div>
+
+<script type="module">
+    import { initializeApp } from "https://gstatic.com";
+    import { getFirestore, collection, addDoc } from "https://gstatic.com";
+
+    const firebaseConfig = {
+        apiKey: "YOUR_API_KEY",
+        authDomain: "YOUR_firebaseapp.com",
+        projectId: "YOUR_PROJECT_ID",
+        storageBucket: "YOUR_appspot.com",
+        messagingSenderId: "YOUR_SENDER_ID",
+        appId: "YOUR_APP_ID"
+    };
+
+    let db = null;
+    try {
+        if (firebaseConfig.apiKey !== "YOUR_API_KEY") {
+            const app = initializeApp(firebaseConfig);
+            db = getFirestore(app);
+        }
+    } catch (e) { console.log("Firebase अभी सेट नहीं है"); }
+
+    window.saveToFirebase = async function(fileName, filterUsed, speedUsed) {
+        if (!db) return;
+        try {
+            await addDoc(collection(db, "edited_videos"), {
+                file: fileName,
+                filter: filterUsed,
+                speed: speedUsed,
+                createdAt: new Date().toISOString()
+            });
+        } catch (e) { console.error("Firebase सेव एरर:", e); }
+    };
+</script>
+
+<script>
+    const videoInput = document.getElementById('videoInput');
+    const videoPreview = document.getElementById('videoPreview');
+    const placeholderText = document.getElementById('placeholderText');
+
+    videoInput.addEventListener('change', function() {
+        const file = this.files[0];
+        if (file) {
+            videoPreview.src = URL.createObjectURL(file);
+            videoPreview.style.display = 'block';
+            placeholderText.style.display = 'none';
+        }
+    });
+
+    async function processVideo() {
+        const file = videoInput.files[0];
+        if (!file) {
+            alert("कृपया पहले कोई वीडियो चुनें!");
+            return;
+        }
+
+        const statusText = document.getElementById('statusText');
+        const downloadLink = document.getElementById('downloadLink');
+        statusText.innerText = "⏳ सर्वर पर वीडियो एडिट हो रहा है... कृपया प्रतीक्षा करें";
+        downloadLink.style.display = "none";
+
+        const formData = new FormData();
+        formData.append('video', file);
+        formData.append('start_time', document.getElementById('startTime').value);
+        formData.append('duration', document.getElementById('duration').value);
+        formData.append('speed', document.getElementById('speed').value);
+        formData.append('filter', document.getElementById('filter').value);
+
+        try {
+            const response = await fetch('/edit', { method: 'POST', body: formData });
+            const result = await response.json();
+
+            if (result.status === 'success') {
+                statusText.innerText = "✅ वीडियो तैयार है!";
+                downloadLink.href = result.download_url;
+                downloadLink.style.display = "block";
+                if (window.saveToFirebase) {
+                    window.saveToFirebase(result.filename, document.getElementById('filter').value, document.getElementById('speed').value);
+                }
+            } else {
+                statusText.innerText = "❌ एरर: " + result.error;
+            }
+        } catch (error) {
+            statusText.innerText = "❌ सर्वर से कनेक्ट नहीं हो सका।";
+        }
+    }
+</script>
+
+</body>
+</html>
