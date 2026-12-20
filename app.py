@@ -23,12 +23,14 @@ def index():
             with open('index.html', 'r', encoding='utf-8') as f:
                 return f.read()
         else:
-            return "<h2 style='color:white;background:black;padding:20px;'>⚠️ GitHub पर templates/index.html फाइल नहीं मिली! कृपया चेक करें कि index.html फाइल templates फोल्डर के अंदर हो।</h2>"
+            return "<h2 style='color:white;background:black;padding:20px;'>⚠️ GitHub पर templates/index.html फाइल नहीं मिली!</h2>"
     except Exception as e:
         return f"<pre style='color:red;background:black;padding:20px;'>Error: {str(e)}\n{traceback.format_exc()}</pre>"
 
-@app.route('/edit', methods=['POST'])
+@app.route('/edit', methods=['GET', 'POST'])
 def edit_video():
+    if request.method == 'GET':
+        return redirect('/')
     try:
         has_video = 'video' in request.files and request.files['video'].filename != ''
         has_photo = 'photo_input' in request.files and request.files['photo_input'].filename != ''
