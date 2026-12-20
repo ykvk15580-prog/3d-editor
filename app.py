@@ -26,43 +26,140 @@ def edit_video():
     if video.filename == '':
         return jsonify({'error': 'कृपया एक वीडियो चुनें'}), 400
 
-    # सभी CapCut All-in-One सेटिंग्स प्राप्त करें
+    # सभी Quantum All-in-One सेटिंग्स
+    export_mode = request.form.get('export_mode', 'video')
+    template = request.form.get('template', 'none')
     start_time = request.form.get('start_time', '0')
     duration = request.form.get('duration', '10')
     speed = request.form.get('speed', '1.0')
+    fps_val = request.form.get('fps_val', 'original')
     ratio = request.form.get('ratio', 'original')
+    crop_mode = request.form.get('crop_mode', 'none')
+    motion_fx = request.form.get('motion_fx', 'none')
+    vfx = request.form.get('vfx', 'none')
+    frame_style = request.form.get('frame_style', 'none')
+    chroma_key = request.form.get('chroma_key', 'no')
+    transition = request.form.get('transition', 'none')
     filter_type = request.form.get('filter', 'none')
     brightness = request.form.get('brightness', '0')
     contrast = request.form.get('contrast', '1.0')
     saturation = request.form.get('saturation', '1.0')
+    gamma_val = request.form.get('gamma_val', '1.0')
     transform = request.form.get('transform', 'none')
     reverse_vid = request.form.get('reverse_vid', 'no')
     overlay_text = request.form.get('overlay_text', '').strip()
+    text_style = request.form.get('text_style', 'static')
     text_color = request.form.get('text_color', 'white')
     text_pos = request.form.get('text_pos', 'bottom')
     mute_video = request.form.get('mute_video', 'no')
+    voice_fx = request.form.get('voice_fx', 'normal')
+    audio_eq = request.form.get('audio_eq', 'none')
     quality = request.form.get('quality', '720')
+    compress_crf = request.form.get('compress_crf', '23')
 
     unique_id = str(uuid.uuid4())[:8]
-    input_path = os.path.join(UPLOAD_FOLDER, f"in_{unique_id}.mp4")
-    output_filename = f"CapCut_Studio_{unique_id}.mp4"
-    output_path = os.path.join(OUTPUT_FOLDER, output_filename)
-    audio_path = None
-
+    input_path = os.path.join(UPLOAD_FOLDER, f"in1_{unique_id}.mp4")
     video.save(input_path)
+
+    # 1. विशेष एक्सपोर्ट मोड: MP3, HD Photo, GIF
+    if export_mode == 'mp3':
+        mp3_filename = f"Aether_Audio_{unique_id}.mp3"
+        mp3_path = os.path.join(OUTPUT_FOLDER, mp3_filename)
+        mp3_cmd = ['ffmpeg', '-y', '-ss', str(start_time), '-t', str(duration), '-i', input_path, '-q:a', '0', '-map', 'a', mp3_path]
+        try:
+            subprocess.run(mp3_cmd, check=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+            if os.path.exists(input_path): os.remove(input_path)
+            return jsonify({'status': 'success', 'download_url': f"/download/{mp3_filename}", 'filename': mp3_filename})
+        except Exception:
+            return jsonify({'error': 'इस वीडियो में ऑडियो नहीं मिला।'}), 500
+
+    if export_mode == 'photo':
+        img_filename = f"Aether_4K_Frame_{unique_id}.jpg"
+        img_path = os.path.join(OUTPUT_FOLDER, img_filename)
+        img_cmd = ['ffmpeg', '-y', '-ss', str(start_time), '-i', input_path, '-vframes', '1', '-q:v', '2', img_path]
+        try:
+            subprocess.run(img_cmd, check=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+            if os.path.exists(input_path): os.remove(input_path)
+            return jsonify({'status': 'success', 'download_url': f"/download/{img_filename}", 'filename': img_filename})
+        except Exception:
+            return jsonify({'error': 'फोटो निकालने में समस्या आई।'}), 500
+
+    if export_mode == 'gif':
+        gif_filename = f"Aether_Sticker_{unique_id}.gif"
+        gif_path = os.path.join(OUTPUT_FOLDER, gif_filename)
+        gif_cmd = ['ffmpeg', '-y', '-ss', str(start_time), '-t', '5', '-i', input_path, '-vf', 'fps=12,scale=360:-1:flags=lanczos', gif_path]
+        try:
+            subprocess.run(gif_cmd, check=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+            if os.path.exists(input_path): os.remove(input_path)
+            return jsonify({'status': 'success', 'download_url': f"/download/{gif_filename}", 'filename': gif_filename})
+        except Exception:
+            return jsonify({'error': 'GIF बनाने में समस्या आई।'}), 500
+
+    output_filename = f"AetherStudio_X_{unique_id}.mp4"
+    output_path = os.path.join(OUTPUT_FOLDER, output_filename)
+    video2_path = None
+    audio_path = None
+    logo_path = None
+
+    # दूसरा वीडियो मर्ज करने के लिए (Video Merger)
+    if 'video2' in request.files and request.files['video2'].filename != '':
+        v2_file = request.files['video2']
+        video2_path = os.path.join(UPLOAD_FOLDER, f"in2_{unique_id}.mp4")
+        v2_file.save(video2_path)
 
     if 'bg_music' in request.files and request.files['bg_music'].filename != '':
         audio_file = request.files['bg_music']
         audio_path = os.path.join(UPLOAD_FOLDER, f"aud_{unique_id}.mp3")
         audio_file.save(audio_path)
 
+    if 'logo_img' in request.files and request.files['logo_img'].filename != '':
+        logo_file = request.files['logo_img']
+        logo_path = os.path.join(UPLOAD_FOLDER, f"logo_{unique_id}.png")
+        logo_file.save(logo_path)
+
+    # वन-क्लिक वायरल टेम्पलेट्स
+    if template == 'viral_reels':
+        ratio = '9:16_blur'
+        filter_type = 'vivid'
+        transition = 'fade_in'
+    elif template == 'hollywood_movie':
+        frame_style = 'cinema_bars'
+        filter_type = 'teal_orange'
+        vfx = 'vignette'
+    elif template == 'action_slowmo':
+        speed = '0.5'
+        filter_type = 'cinema'
+        vfx = 'vignette'
+    elif template == 'gaming_neon':
+        filter_type = 'vivid'
+        vfx = 'edge_glow'
+        frame_style = 'neon_cyan'
+    elif template == 'anime_toon':
+        vfx = 'cartoon'
+        filter_type = 'vivid'
+    elif template == 'golden_luxury':
+        filter_type = 'warm'
+        frame_style = 'gold_border'
+
     vf_list = []
 
-    # 1. रिवर्स वीडियो (Reverse)
+    # क्रोमा की (Green Screen रिमूवर)
+    if chroma_key == 'yes':
+        vf_list.append("chromakey=0x00FF00:0.25:0.1")
+
+    # क्रॉपिंग
+    if crop_mode == 'square_center':
+        vf_list.append("crop=min(iw\\,ih):min(iw\\,ih)")
+    elif crop_mode == 'zoom_15':
+        vf_list.append("crop=iw*0.85:ih*0.85")
+    elif crop_mode == 'zoom_30':
+        vf_list.append("crop=iw*0.70:ih*0.70")
+
+    # रिवर्स मैजिक
     if reverse_vid == 'yes':
         vf_list.append("reverse")
 
-    # 2. स्पीड कंट्रोल
+    # स्पीड कंट्रोल
     if speed == '0.5':
         vf_list.append("setpts=2.0*PTS")
     elif speed == '0.75':
@@ -72,18 +169,102 @@ def edit_video():
     elif speed == '2.0':
         vf_list.append("setpts=0.5*PTS")
 
-    # 3. रोटेट / फ्लिप / ज़ूम
+    # सिनेमैटिक मोशन (Ken Burns Zoom / Shake)
+    if motion_fx == 'smooth_zoom':
+        vf_list.append("zoompan=z='min(zoom+0.0015,1.25)':d=1:x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':s=720x1280")
+    elif motion_fx == 'camera_shake':
+        vf_list.append("crop=iw*0.9:ih*0.9:x='(iw-ow)/2+15*sin(n*0.8)':y='(ih-oh)/2+15*cos(n*0.8)'")
+
+    # ट्रांसफॉर्म
     if transform == 'hflip':
         vf_list.append("hflip")
     elif transform == 'vflip':
         vf_list.append("vflip")
     elif transform == 'rotate90':
         vf_list.append("transpose=1")
-    elif transform == 'zoom':
-        vf_list.append("crop=iw*0.8:ih*0.8")
+    elif transform == 'rotate270':
+        vf_list.append("transpose=2")
 
-    # 4. आस्पेक्ट रेशियो (Reels 9:16, YouTube 16:9, Square 1:1)
-    if ratio == '9:16':
+    # 12+ VFX स्पेशल इफेक्ट्स
+    if vfx == 'vignette':
+        vf_list.append("vignette=PI/4")
+    elif vfx == 'edge_glow':
+        vf_list.append("edgedetect=low=0.1:high=0.4")
+    elif vfx == 'noise':
+        vf_list.append("noise=alls=25:allf=t+u")
+    elif vfx == 'mirror_split':
+        vf_list.append("crop=iw/2:ih:0:0,split[left][tmp];[tmp]hflip[right];[left][right]hstack")
+    elif vfx == 'kaleidoscope':
+        vf_list.append("crop=iw/2:ih/2:0:0,split[tl][tr];[tr]hflip[trf];[tl][trf]hstack[top];[top]split[t1][b1];[b1]vflip[b1f];[t1][b1f]vstack")
+    elif vfx == 'negative':
+        vf_list.append("negate")
+    elif vfx == 'soft_blur':
+        vf_list.append("gblur=sigma=3")
+    elif vfx == 'sketch':
+        vf_list.append("edgedetect=mode=colormix:high=0")
+    elif vfx == 'cartoon':
+        vf_list.append("bilateral=sigmaS=5:sigmaR=0.1,unsharp=5:5:1.5")
+    elif vfx == 'pixelate':
+        vf_list.append("scale=iw/12:ih/12,scale=iw*12:ih*12:flags=neighbor")
+    elif vfx == 'rgb_shift':
+        vf_list.append("rgbashift=rh=-5:bh=5")
+
+    # कलर ग्रेडिंग
+    vf_list.append(f"eq=brightness={brightness}:contrast={contrast}:saturation={saturation}:gamma={gamma_val}")
+
+    if filter_type == 'bw':
+        vf_list.append("hue=s=0")
+    elif filter_type == 'cinema':
+        vf_list.append("curves=vintage")
+    elif filter_type == 'teal_orange':
+        vf_list.append("colorbalance=rs=0.2:gs=-0.05:bs=-0.2:rm=-0.1:gm=0.05:bm=0.15")
+    elif filter_type == 'vivid':
+        vf_list.append("eq=contrast=1.28:saturation=1.5")
+    elif filter_type == 'sharpen':
+        vf_list.append("unsharp=5:5:1.5:5:5:0.0")
+    elif filter_type == 'warm':
+        vf_list.append("colorbalance=rs=0.18:gs=0.05:bs=-0.18")
+    elif filter_type == 'cool':
+        vf_list.append("colorbalance=rs=-0.18:gs=0.05:bs=0.18")
+    elif filter_type == 'cyberpunk':
+        vf_list.append("colorbalance=rs=0.25:gs=-0.15:bs=0.25,eq=contrast=1.3:saturation=1.4")
+
+    # फ्रेम और बॉर्डर स्टाइल (Cinema Bars, Neon Border, Gold Border)
+    if frame_style == 'cinema_bars':
+        vf_list.append("drawbox=y=0:color=black:width=iw:height=ih*0.12:t=fill,drawbox=y=ih*0.88:color=black:width=iw:height=ih*0.12:t=fill")
+    elif frame_style == 'neon_cyan':
+        vf_list.append("drawbox=x=0:y=0:w=iw:h=ih:color=0x00F0FF:t=12")
+    elif frame_style == 'gold_border':
+        vf_list.append("drawbox=x=0:y=0:w=iw:h=ih:color=0xFFD700:t=14")
+
+    # ट्रांजिशन
+    if transition == 'fade_in':
+        vf_list.append("fade=t=in:st=0:d=1.2")
+    elif transition == 'fade_both':
+        end_fade = max(0, float(duration) - 1.2)
+        vf_list.append(f"fade=t=in:st=0:d=1.0,fade=t=out:st={end_fade}:d=1.0")
+
+    # टेक्स्ट ओवरले
+    if overlay_text:
+        safe_text = overlay_text.replace("'", "").replace(":", " ")
+        y_coord = "h-th-45"
+        if text_pos == 'top':
+            y_coord = "45"
+        elif text_pos == 'center':
+            y_coord = "(h-text_h)/2"
+        
+        if text_style == 'scroll':
+            vf_list.append(f"drawtext=text='{safe_text}':fontcolor={text_color}:fontsize=36:box=1:boxcolor=black@0.75:boxborderw=10:x=w-mod(t*160\\,w+tw):y={y_coord}")
+        else:
+            vf_list.append(f"drawtext=text='{safe_text}':fontcolor={text_color}:fontsize=38:box=1:boxcolor=black@0.7:boxborderw=10:x=(w-text_w)/2:y={y_coord}")
+
+    if fps_val != 'original':
+        vf_list.append(f"fps={fps_val}")
+
+    # आस्पेक्ट रेशियो और AI DSLR ब्लर
+    if ratio == '9:16_blur':
+        vf_list.append("split[original][copy];[copy]scale=720:1280:force_original_aspect_ratio=increase,crop=720:1280,boxblur=20:5[blurred];[original]scale=720:-2[scaled];[blurred][scaled]overlay=(W-w)/2:(H-h)/2")
+    elif ratio == '9:16':
         vf_list.append("scale=720:1280:force_original_aspect_ratio=decrease,pad=720:1280:(ow-iw)/2:(oh-ih)/2:black")
     elif ratio == '16:9':
         vf_list.append("scale=1280:720:force_original_aspect_ratio=decrease,pad=1280:720:(ow-iw)/2:(oh-ih)/2:black")
@@ -92,61 +273,79 @@ def edit_video():
     else:
         vf_list.append(f"scale=-2:{quality}")
 
-    # 5. प्रो कलर ग्रेडिंग और कस्टम एडजस्टमेंट
-    vf_list.append(f"eq=brightness={brightness}:contrast={contrast}:saturation={saturation}")
-
-    if filter_type == 'bw':
-        vf_list.append("hue=s=0")
-    elif filter_type == 'cinema':
-        vf_list.append("curves=vintage")
-    elif filter_type == 'vivid':
-        vf_list.append("eq=contrast=1.25:saturation=1.45")
-    elif filter_type == 'sharpen':
-        vf_list.append("unsharp=5:5:1.2:5:5:0.0")
-
-    # 6. टेक्स्ट ओवरले (पोजिशन और कलर के साथ)
-    if overlay_text:
-        safe_text = overlay_text.replace("'", "").replace(":", " ")
-        y_coord = "h-th-45"
-        if text_pos == 'top':
-            y_coord = "45"
-        elif text_pos == 'center':
-            y_coord = "(h-text_h)/2"
-        vf_list.append(f"drawtext=text='{safe_text}':fontcolor={text_color}:fontsize=36:box=1:boxcolor=black@0.65:boxborderw=10:x=(w-text_w)/2:y={y_coord}")
-
     vf_string = ",".join(vf_list)
+
+    # यदि दो वीडियो मर्ज करने हैं (Video Merger मोड)
+    if video2_path:
+        merge_cmd = [
+            'ffmpeg', '-y', '-ss', str(start_time), '-t', str(duration), '-i', input_path, '-i', video2_path,
+            '-filter_complex', f"[0:v]scale=720:1280:force_original_aspect_ratio=decrease,pad=720:1280:(ow-iw)/2:(oh-ih)/2:black,setsar=1[v0];[1:v]scale=720:1280:force_original_aspect_ratio=decrease,pad=720:1280:(ow-iw)/2:(oh-ih)/2:black,setsar=1[v1];[v0][v1]concat=n=2:v=1:a=0[outv]",
+            '-map', '[outv]', '-c:v', 'libx264', '-preset', 'ultrafast', output_path
+        ]
+        try:
+            subprocess.run(merge_cmd, check=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+            if os.path.exists(input_path): os.remove(input_path)
+            if os.path.exists(video2_path): os.remove(video2_path)
+            return jsonify({'status': 'success', 'download_url': f"/download/{output_filename}", 'filename': output_filename})
+        except Exception:
+            return jsonify({'error': 'दोनों वीडियो जोड़ने में समस्या आई (छोटे वीडियो चुनें)।'}), 500
 
     command = ['ffmpeg', '-y', '-ss', str(start_time), '-t', str(duration), '-i', input_path]
 
+    if logo_path:
+        command.extend(['-i', logo_path])
+        filter_complex = f"[0:v]{vf_string}[base];[1:v]scale=110:-1[wm];[base][wm]overlay=W-w-20:20"
+        command.extend(['-filter_complex', filter_complex])
+    else:
+        command.extend(['-vf', vf_string])
+
     if audio_path:
-        command.extend(['-i', audio_path, '-map', '0:v:0', '-map', '1:a:0', '-shortest'])
+        audio_idx = '2:a:0' if logo_path else '1:a:0'
+        command.extend(['-i', audio_path, '-map', '0:v:0' if not logo_path else '[base]', '-map', audio_idx, '-shortest'])
     elif mute_video == 'yes':
         command.extend(['-an'])
 
+    af_list = []
+    if not audio_path and mute_video != 'yes':
+        if reverse_vid == 'yes':
+            af_list.append("areverse")
+        if voice_fx == 'chipmunk':
+            af_list.append("asetrate=44100*1.35,aresample=44100")
+        elif voice_fx == 'deep':
+            af_list.append("asetrate=44100*0.75,aresample=44100")
+        elif voice_fx == 'echo':
+            af_list.append("aecho=0.8:0.88:60:0.4")
+        elif voice_fx == 'robot':
+            af_list.append("afftfilt=real='hypot(re,im)*sin(0)':imag='hypot(re,im)*cos(0)':win_size=512:overlap=0.75")
+        
+        if audio_eq == 'bass':
+            af_list.append("bass=g=12:f=110:w=0.6")
+        elif audio_eq == 'loud':
+            af_list.append("volume=2.2")
+        elif audio_eq == '8d':
+            af_list.append("apulsator=hz=0.125")
+
+    if af_list:
+        command.extend(['-af', ",".join(af_list), '-c:a', 'aac'])
+    elif not audio_path and mute_video != 'yes':
+        command.extend(['-c:a', 'aac'])
+
     command.extend([
-        '-vf', vf_string,
-        '-c:v', 'libx264', '-preset', 'ultrafast',
+        '-c:v', 'libx264', '-crf', str(compress_crf), '-preset', 'ultrafast',
         output_path
     ])
 
-    if not audio_path and mute_video != 'yes':
-        if reverse_vid == 'yes':
-            command.extend(['-af', 'areverse', '-c:a', 'aac'])
-        else:
-            command.extend(['-c:a', 'aac'])
-
     try:
         subprocess.run(command, check=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
-        if os.path.exists(input_path):
-            os.remove(input_path)
-        if audio_path and os.path.exists(audio_path):
-            os.remove(audio_path)
+        if os.path.exists(input_path): os.remove(input_path)
+        if audio_path and os.path.exists(audio_path): os.remove(audio_path)
+        if logo_path and os.path.exists(logo_path): os.remove(logo_path)
         return jsonify({
             'status': 'success',
             'download_url': f"/download/{output_filename}",
             'filename': output_filename
         })
-    except Exception as e:
+    except Exception:
         return jsonify({'error': 'वीडियो एडिट करने में समस्या आई। कृपया छोटा वीडियो (15MB तक) आज़माएं।'}), 500
 
 @app.route('/download/<filename>')
