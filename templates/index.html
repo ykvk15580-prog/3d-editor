@@ -7,36 +7,17 @@
     <style>
         * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; margin: 0; padding: 0; }
         body { background: radial-gradient(circle at 15% 10%, #1a103c 0%, #05050a 45%, #091926 100%); color: #ffffff; display: flex; justify-content: center; min-height: 100vh; }
-        .studio-app { width: 100%; max-width: 480px; background: rgba(11, 13, 24, 0.92); display: flex; flex-direction: column; border-left: 1px solid rgba(0, 240, 255, 0.35); border-right: 1px solid rgba(255, 0, 127, 0.35); }
+        .studio-app { width: 100%; max-width: 480px; background: rgba(11, 13, 24, 0.94); display: flex; flex-direction: column; border-left: 1px solid rgba(0, 240, 255, 0.35); border-right: 1px solid rgba(255, 0, 127, 0.35); }
         .top-bar { display: flex; justify-content: space-between; align-items: center; padding: 10px 12px; background: linear-gradient(90deg, #14162a, #22102c); border-bottom: 1px solid rgba(0, 240, 255, 0.4); }
         .brand { font-weight: 900; font-size: 14px; display: flex; align-items: center; gap: 6px; color: #00f0ff; }
         .brand span { background: linear-gradient(135deg, #ffd700, #ff0055); color: #fff; padding: 3px 7px; border-radius: 7px; font-size: 9px; }
         .top-controls { display: flex; gap: 5px; align-items: center; }
         .res-select { background: #181c30; color: #e0f7fa; border: 1px solid rgba(0, 240, 255, 0.4); padding: 5px 6px; border-radius: 8px; font-size: 10px; font-weight: 700; outline: none; }
-        .export-top-btn { background: linear-gradient(135deg, #00f0ff, #7c4dff, #ff007f); color: #fff; font-weight: 900; border: none; padding: 7px 13px; border-radius: 9px; font-size: 11px; cursor: pointer; }
+        .export-top-btn { background: linear-gradient(135deg, #00f0ff, #7c4dff, #ff007f); color: #fff; font-weight: 900; border: none; padding: 8px 14px; border-radius: 9px; font-size: 11px; cursor: pointer; box-shadow: 0 3px 0 #311b92; }
         
-        /* डायरेक्ट असली File Picker बार (100% गारंटी से खुलेगा) */
-        .direct-upload-bar {
-            background: linear-gradient(145deg, #1a1f38, #101324);
-            padding: 12px;
-            border-bottom: 1px solid rgba(0, 240, 255, 0.3);
-            text-align: center;
-        }
+        .direct-upload-bar { background: linear-gradient(145deg, #1a1f38, #101324); padding: 12px; border-bottom: 1px solid rgba(0, 240, 255, 0.3); text-align: center; }
         .direct-upload-bar p { font-size: 12px; font-weight: 800; color: #00f0ff; margin-bottom: 7px; }
-        input[type="file"]::file-selector-button {
-            background: linear-gradient(135deg, #00f0ff, #0091ea);
-            color: #000;
-            font-weight: 900;
-            border: none;
-            padding: 8px 14px;
-            border-radius: 8px;
-            margin-right: 10px;
-            cursor: pointer;
-        }
-
-        .canvas-area { width: 100%; height: 175px; background: #020205; display: flex; align-items: center; justify-content: center; border-bottom: 1px solid rgba(255, 255, 255, 0.08); }
-        video, img#photoPreview { width: 100%; height: 100%; object-fit: contain; display: none; }
-        .empty-hint { color: #7a86a8; font-size: 12px; }
+        input[type="file"]::file-selector-button { background: linear-gradient(135deg, #00f0ff, #0091ea); color: #000; font-weight: 900; border: none; padding: 8px 14px; border-radius: 8px; margin-right: 10px; cursor: pointer; }
 
         .tab-radio { display: none; }
         .folder-bar { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; padding: 9px 8px; background: #111424; border-bottom: 2px solid #00f0ff; }
@@ -65,41 +46,33 @@
         input[type="range"] { width: 100%; accent-color: #00f0ff; height: 6px; }
         .row { display: flex; gap: 8px; }
         .row > div { flex: 1; }
-        .status-box { text-align: center; font-size: 12.5px; color: #00f0ff; margin: 6px 0; font-weight: 700; }
-        .download-btn { display: none; width: 100%; padding: 13px; background: linear-gradient(90deg, #00e676, #00e5ff); color: #000000; font-weight: 900; text-align: center; border-radius: 12px; text-decoration: none; margin-bottom: 8px; font-size: 13.5px; }
+        .big-export-btn { width: 100%; padding: 14px; background: linear-gradient(90deg, #00e676, #00e5ff); color: #000000; font-weight: 900; border: none; border-radius: 12px; font-size: 14px; cursor: pointer; margin-top: 6px; box-shadow: 0 4px 0 #00695c; }
     </style>
 </head>
 <body>
 
-<div class="studio-app">
+<form class="studio-app" action="/edit" method="POST" enctype="multipart/form-data">
     <div class="top-bar">
         <div class="brand"><span>GOD</span> Ultimate Studio</div>
         <div class="top-controls">
-            <select id="exportMode" class="res-select">
+            <select name="export_mode" class="res-select">
                 <option value="video">MP4 Video</option>
                 <option value="mp3">MP3 Audio</option>
                 <option value="photo">4K Photo</option>
                 <option value="gif">GIF Sticker</option>
             </select>
-            <select id="quality" class="res-select">
+            <select name="quality" class="res-select">
                 <option value="720">720p HD</option>
                 <option value="1080">1080p FHD</option>
                 <option value="480">480p Lite</option>
             </select>
-            <button type="button" class="export-top-btn" onclick="startExport()">Export ↑</button>
+            <button type="submit" class="export-top-btn">Export ↑</button>
         </div>
     </div>
 
-    <!-- सीधा असली वीडियो सेलेक्टर (100% मोबाइल पर काम करेगा) -->
     <div class="direct-upload-bar">
         <p>📁 स्टेप 1: नीचे "Choose File" दबाकर गैलरी से वीडियो चुनें</p>
-        <input type="file" id="videoInput" accept="video/*,video/mp4" onchange="loadVid(this)">
-    </div>
-
-    <div class="canvas-area">
-        <span class="empty-hint" id="emptyHint">वीडियो चुनने के बाद यहाँ प्रीव्यू दिखेगा</span>
-        <video id="videoPreview" controls></video>
-        <img id="photoPreview" alt="Preview">
+        <input type="file" name="video" accept="video/*,video/mp4">
     </div>
 
     <input type="radio" name="studioTabs" id="tab1" class="tab-radio" checked>
@@ -118,18 +91,13 @@
         <label for="tab6" class="folder-label">🛠️ All-in-One Pro</label>
     </div>
 
-    <div style="padding: 0 12px; background: #0d101d;">
-        <div class="status-box" id="statusText"></div>
-        <a id="downloadLink" class="download-btn" href="#">⬇ गैलरी में फाइल सेव करें (Download)</a>
-    </div>
-
     <div class="panel-area">
         <!-- 1. Gaming Pro -->
         <div id="folderGaming" class="folder-content">
             <div class="card">
                 <div class="folder-title">🎮 Gaming Montage & Streamer Folder</div>
                 <label class="field-lbl">⚡ वन-क्लिक गेमिंग प्रीसेट चुनें</label>
-                <select id="gamingPresetVal">
+                <select name="gaming_preset">
                     <option value="none">🚫 Normal Gaming</option>
                     <option value="headshot_slowmo">🎯 Headshot Slow-Mo + RGB Glitch</option>
                     <option value="cyber_montage">⚡ 60FPS Cyber Neon Glow</option>
@@ -141,7 +109,7 @@
             <div class="card row">
                 <div>
                     <label class="field-lbl">🎞️ Gaming FPS Boost</label>
-                    <select id="fpsVal">
+                    <select name="fps_val">
                         <option value="original">Original FPS</option>
                         <option value="60">60 FPS Ultra Smooth</option>
                         <option value="30">30 FPS Standard</option>
@@ -150,7 +118,7 @@
                 </div>
                 <div>
                     <label class="field-lbl">🔭 Sniper / Face Zoom</label>
-                    <select id="cropMode">
+                    <select name="crop_mode">
                         <option value="none">Full Screen</option>
                         <option value="zoom_15">1.2x Tactical Zoom</option>
                         <option value="zoom_30">1.5x Headshot Close-Up</option>
@@ -165,7 +133,7 @@
             <div class="card" style="border-color: rgba(255, 215, 0, 0.35);">
                 <div class="folder-title" style="color: #ffd700;">👑 Ramayana, Mahabharata & Hollywood Folder</div>
                 <label class="field-lbl">🎬 महाकाव्य मूवी प्रीसेट चुनें</label>
-                <select id="cinemaPresetVal">
+                <select name="cinema_preset">
                     <option value="none">🚫 No Movie Preset</option>
                     <option value="ramayana_epic">👑 Ramayana Divine Gold Aura</option>
                     <option value="mahabharata_war">⚔️ Mahabharata War Shake</option>
@@ -176,7 +144,7 @@
             <div class="card row">
                 <div>
                     <label class="field-lbl">🖼️ थिएटर बॉर्डर / फ्रेम</label>
-                    <select id="frameStyle">
+                    <select name="frame_style">
                         <option value="none">No Frame</option>
                         <option value="cinema_bars">IMAX Cinema Bars 🎬</option>
                         <option value="gold_border">Royal Gold Temple Frame 👑</option>
@@ -186,7 +154,7 @@
                 </div>
                 <div>
                     <label class="field-lbl">🟩 Green Screen VFX</label>
-                    <select id="chromaKey">
+                    <select name="chroma_key">
                         <option value="no">Off</option>
                         <option value="yes">On (हरा पर्दा हटाएं)</option>
                     </select>
@@ -194,7 +162,7 @@
             </div>
             <div class="card">
                 <label class="field-lbl">➕ दूसरा मूवी सीन जोड़ें (Video Merger)</label>
-                <input type="file" id="video2Input" accept="video/*">
+                <input type="file" name="video2" accept="video/*">
             </div>
         </div>
 
@@ -203,11 +171,11 @@
             <div class="card">
                 <div class="folder-title">📸 Photo-to-Video & Poster Maker Folder</div>
                 <label class="field-lbl">🖼️ गैलरी से अपनी फोटो चुनें (JPG/PNG)</label>
-                <input type="file" id="photoInput" accept="image/*" onchange="loadPic(this)">
+                <input type="file" name="photo_input" accept="image/*">
             </div>
             <div class="card">
                 <label class="field-lbl">🎥 फोटो में 3D कैमरा मोशन चुनें</label>
-                <select id="photoZoom">
+                <select name="photo_zoom">
                     <option value="zoom_in">16:9 YouTube Cinematic Zoom-In</option>
                     <option value="reels_zoom">9:16 Instagram Reels Zoom-In</option>
                     <option value="static">Static HD Photo Video</option>
@@ -219,7 +187,7 @@
         <div id="folderVfx" class="folder-content">
             <div class="card">
                 <div class="folder-title">✨ 15+ After Effects VFX & DaVinci Color</div>
-                <select id="vfx">
+                <select name="vfx">
                     <option value="none">कोई इफेक्ट नहीं</option>
                     <option value="sun_bloom">☀️ Divine Sun-God Aura (दिव्य तेज ग्लो)</option>
                     <option value="kaleidoscope">🔱 4x Kaleidoscope Mirror World</option>
@@ -237,7 +205,7 @@
             </div>
             <div class="card">
                 <label class="field-lbl">🎨 दाविंची प्रो कलर ग्रेडिंग (LUTs)</label>
-                <select id="filter">
+                <select name="filter">
                     <option value="none">Original</option>
                     <option value="divine_gold">👑 Ramayana Golden Ayodhya</option>
                     <option value="divine_blue">🔱 Neelkanth Blue</option>
@@ -251,10 +219,10 @@
             </div>
             <div class="card">
                 <label class="field-lbl">☀️ Brightness | 🌗 Contrast | 🌈 Saturation</label>
-                <input type="range" id="brightness" min="-0.3" max="0.3" step="0.05" value="0">
-                <input type="range" id="contrast" min="0.5" max="1.8" step="0.1" value="1.0" style="margin-top:6px;">
-                <input type="range" id="saturation" min="0" max="2.0" step="0.1" value="1.0" style="margin-top:6px;">
-                <input type="hidden" id="gammaVal" value="1.0">
+                <input type="range" name="brightness" min="-0.3" max="0.3" step="0.05" value="0">
+                <input type="range" name="contrast" min="0.5" max="1.8" step="0.1" value="1.0" style="margin-top:6px;">
+                <input type="range" name="saturation" min="0" max="2.0" step="0.1" value="1.0" style="margin-top:6px;">
+                <input type="hidden" name="gamma_val" value="1.0">
             </div>
         </div>
 
@@ -263,12 +231,12 @@
             <div class="card">
                 <div class="folder-title">🎧 Pro Sound Lab & Live Music Waves</div>
                 <label class="field-lbl">🎵 बैकग्राउंड म्यूजिक लगाएं (MP3)</label>
-                <input type="file" id="bgMusicInput" accept="audio/*">
+                <input type="file" name="bg_music" accept="audio/*">
             </div>
             <div class="card row">
                 <div>
                     <label class="field-lbl">🎙️ AI वॉइस चेंजर</label>
-                    <select id="voiceFx">
+                    <select name="voice_fx">
                         <option value="normal">Normal Voice</option>
                         <option value="akashvani">🔱 Akashvani Divine Reverb</option>
                         <option value="deep">👹 Asura / Monster Bass</option>
@@ -279,7 +247,7 @@
                 </div>
                 <div>
                     <label class="field-lbl">🥁 साउंड EQ / 8D</label>
-                    <select id="audioEq">
+                    <select name="audio_eq">
                         <option value="none">Standard</option>
                         <option value="bass">🥁 Extra Bass Boost</option>
                         <option value="8d">🎧 8D Surround Audio</option>
@@ -290,14 +258,14 @@
             <div class="card row">
                 <div>
                     <label class="field-lbl">〰️ लाइव म्यूजिक वेव (Visualizer)</label>
-                    <select id="visualizer">
+                    <select name="visualizer">
                         <option value="no">Off</option>
                         <option value="yes">On (वीडियो पर साउंड तरंगें) 〰️</option>
                     </select>
                 </div>
                 <div>
                     <label class="field-lbl">🔇 ओरिजिनल आवाज़</label>
-                    <select id="muteVideo">
+                    <select name="mute_video">
                         <option value="no">चालू रखें</option>
                         <option value="yes">Mute करें</option>
                     </select>
@@ -310,17 +278,17 @@
             <div class="card row">
                 <div>
                     <label class="field-lbl">✂️ कट शुरू (सेकंड)</label>
-                    <input type="number" id="startTime" value="0" min="0">
+                    <input type="number" name="start_time" value="0" min="0">
                 </div>
                 <div>
                     <label class="field-lbl">⏱ लंबाई (Duration)</label>
-                    <input type="number" id="duration" value="10" min="1" max="60">
+                    <input type="number" name="duration" value="10" min="1" max="60">
                 </div>
             </div>
             <div class="card row">
                 <div>
                     <label class="field-lbl">⚡ स्पीड (Speed)</label>
-                    <select id="speed">
+                    <select name="speed">
                         <option value="1.0">1.0x (Normal)</option>
                         <option value="0.5">0.5x (Slow-Mo)</option>
                         <option value="0.75">0.75x (Smooth)</option>
@@ -330,7 +298,7 @@
                 </div>
                 <div>
                     <label class="field-lbl">🎥 कैमरा मोशन</label>
-                    <select id="motionFx">
+                    <select name="motion_fx">
                         <option value="none">Static</option>
                         <option value="smooth_zoom">Cinematic Zoom 🔍</option>
                         <option value="camera_shake">Action Shake 📳</option>
@@ -340,7 +308,7 @@
             <div class="card row">
                 <div>
                     <label class="field-lbl">📐 कैनवास रेशियो</label>
-                    <select id="ratio">
+                    <select name="ratio">
                         <option value="original">Original</option>
                         <option value="9:16_blur">9:16 Reels + AI Blur ✨</option>
                         <option value="16:9">16:9 YouTube / Movie</option>
@@ -350,4 +318,29 @@
                 </div>
                 <div>
                     <label class="field-lbl">⏪ रिवर्स / मिरर</label>
-                    <select id="revers
+                    <select name="reverse_vid">
+                        <option value="no">Normal</option>
+                        <option value="yes">Reverse Video ⏪</option>
+                    </select>
+                </div>
+            </div>
+            <div class="card row">
+                <div>
+                    <label class="field-lbl">🔄 रोटेट / फ्लिप</label>
+                    <select name="transform">
+                        <option value="none">सामान्य</option>
+                        <option value="hflip">Mirror (उल्टा)</option>
+                        <option value="rotate90">Rotate 90°</option>
+                        <option value="rotate270">Rotate 270°</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="field-lbl">📦 MB कंप्रेसर</label>
+                    <select name="compress_crf">
+                        <option value="23">Master HD Quality</option>
+                        <option value="28">50% कम MB</option>
+                        <option value="34">WhatsApp Lite</option>
+                    </select>
+                </div>
+            </div>
+            <div class="ca
